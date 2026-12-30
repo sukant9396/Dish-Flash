@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse 50 meals and their ingredients.">
+  <title>My Meals | Simple Menu</title>
+  <style>
+    :root {
+      font-family: Arial, sans-serif;
+      color: #20231d;
+      background: #edf0e6;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    .login-page {
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      display: grid;
+      gap: 16px;
+      width: min(420px, 100%);
+      padding: 32px;
+      border: 1px solid #e2e5dc;
+      border-radius: 24px;
+      background: white;
+      box-shadow: 0 16px 50px #2b32241a;
+    }
+
+    .mark {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      border-radius: 15px;
+      background: #b1ef5e;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: #79816d;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+    }
+
+    h1 { margin: -10px 0 0; font-size: 30px; }
+    .login-copy, .demo-note { margin: 0; color: #79816d; font-size: 13px; }
+    .login-card label { display: grid; gap: 7px; font-size: 13px; font-weight: 700; }
+    .login-card input, .search {
+      width: 100%;
+      height: 48px;
+      padding: 0 13px;
+      border: 1px solid #dde2d4;
+      border-radius: 12px;
+      outline-color: #8bc83d;
+    }
+
+    .primary-button {
+      height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: #b1ef5e;
+      color: #20231d;
+      font-weight: 800;
+    }
+
+    .demo-note { text-align: center; }
+    .page { width: min(1100px, 100%); margin: auto; padding: 28px 20px 50px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .topbar h1 { margin: 5px 0 0; font-size: clamp(26px, 5vw, 38px); }
+    .signout {
+      padding: 10px 14px;
+      border: 1px solid #dce1d2;
+      border-radius: 12px;
+      background: white;
+      font-weight: 700;
+    }
+
+    .intro { margin: 0 0 16px; color: #69715f; }
+    .search { margin-bottom: 18px; background: white; }
+    .count { margin: 0 0 14px; color: #69715f; font-size: 14px; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+    .meal-card { overflow: hidden; border: 1px solid #e2e5dc; border-radius: 18px; background: white; }
+    .meal-card img { display: block; width: 100%; height: 165px; object-fit: cover; background: #dfe3d5; }
+    .meal-body { padding: 14px; }
+    .meal-body h2 { margin: 0 0 4px; font-size: 18px; }
+    .cuisine { margin: 0 0 12px; color: #79816d; font-size: 13px; }
+    .meal-body h3 { margin: 0 0 6px; font-size: 13px; }
+    .ingredients { margin: 0; color: #555d4c; font-size: 13px; line-height: 1.6; }
+    .photo-credit { margin: 10px 0 0; font-size: 11px; }
+    .photo-credit a { color: #69715f; }
+    .empty { grid-column: 1 / -1; padding: 30px; border-radius: 16px; background: white; text-align: center; }
+
+    @media (max-width: 500px) {
+      .page { padding: 20px 14px 36px; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .meal-card { display: grid; grid-template-columns: 120px minmax(0, 1fr); }
+      .meal-card img { height: 100%; min-height: 165px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="login-page" class="login-page">
+    <form id="login-form" class="login-card">
+      <div class="mark">M</div>
+      <p class="eyebrow">MY MEALS</p>
+      <h1>Welcome back</h1>
+      <p class="login-copy">Sign in to browse simple meal ideas.</p>
+      <label>Email<input type="email" placeholder="you@example.com" required></label>
+      <label>Password<input type="password" placeholder="Enter your password" required></label>
+      <button class="primary-button" type="submit">Sign in</button>
+      <p class="demo-note">Demo only: any email and password will work.</p>
+    </form>
+  </main>
+
+  <main id="menu-page" class="page hidden">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">MY MEALS</p>
+        <h1>Simple meal ideas</h1>
+      </div>
+      <button id="signout" class="signout" type="button">Sign out</button>
+    </header>
+    <p class="intro">Browse 51 meals. Each card includes a dish photo and its ingredients.</p>
+    <input id="search" class="search" type="search" placeholder="Search meals, cuisine, or ingredients">
+    <p id="count" class="count"></p>
+    <section id="menu-grid" class="menu-grid" aria-label="Meal menu"></section>
+  </main>
+
+  <script>
+    const photoByDish = {"Butter Chicken":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Chicken_makhani.jpg/960px-Chicken_makhani.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","source":"https://commons.wikimedia.org/wiki/File:Chicken_makhani.jpg","title":"File:Chicken makhani.jpg"},"Palak Paneer":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Palakpaneer_Rayagada_Odisha_0009.jpg/960px-Palakpaneer_Rayagada_Odisha_0009.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Palak_paneer","title":"Palak paneer"},"Masala Dosa":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Masala_dosa_01.jpg/960px-Masala_dosa_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","source":"https://commons.wikimedia.org/wiki/File:Masala_dosa_01.jpg","title":"File:Masala dosa 01.jpg"},"Paneer Tikka":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Panir_Tikka_Indian_cheese_grilled.jpg/960px-Panir_Tikka_Indian_cheese_grilled.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","source":"https://commons.wikimedia.org/wiki/File:Panir_Tikka_Indian_cheese_grilled.jpg","title":"File:Panir Tikka Indian cheese grilled.jpg"},"Chana Masala":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Chana_Masala_-_Mohammed_-_Spice_Of_Life_2024-05-27.jpg/960px-Chana_Masala_-_Mohammed_-_Spice_Of_Life_2024-05-27.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","source":"https://commons.wikimedia.org/wiki/File:Chana_Masala_-_Mohammed_-_Spice_Of_Life_2024-05-27.jpg","title":"File:Chana Masala - Mohammed - Spice Of Life 2024-05-27.jpg"},"Chicken Tikka":{"image":"https://upload.wikimedia.org/wikipedia/commons/b/bd/Tandoorimumbai.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled","source":"https://en.wikipedia.org/wiki/Chicken_tikka","title":"Chicken tikka"},"Samosa":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Samosas%2C_snack_food_at_Wikipedia%27s_16th_Birthday_celebration_in_Chittagong_%2801%29.jpg/960px-Samosas%2C_snack_food_at_Wikipedia%27s_16th_Birthday_celebration_in_Chittagong_%2801%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Samosa","title":"Samosa"},"Matar Paneer":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Matar_paneer_dish.jpg/960px-Matar_paneer_dish.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Matar_paneer","title":"Matar paneer"},"Uttapam":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Mini_Uttappam.jpg/960px-Mini_Uttappam.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Uttapam","title":"Uttapam"},"Chicken 65":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Chicken_65.jpg/960px-Chicken_65.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Chicken_65","title":"Chicken 65"},"Pav Bhaji":{"image":"https://upload.wikimedia.org/wikipedia/commons/4/4a/Bambayya_Pav_bhaji.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled","source":"https://en.wikipedia.org/wiki/Pav_bhaji","title":"Pav bhaji"},"Chilli Chicken":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Chicken_Chilli.JPG/960px-Chicken_Chilli.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Chilli_chicken","title":"Chilli chicken"},"Avocado Toast":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Avocado_toast_at_Voyager_Espresso_%2833134505776%29.jpg/960px-Avocado_toast_at_Voyager_Espresso_%2833134505776%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Avocado_toast","title":"Avocado toast"},"Greek Salad":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Greece_Food_Horiatiki.JPG/960px-Greece_Food_Horiatiki.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Greek_salad","title":"Greek salad"},"Lentil Soup":{"image":"https://upload.wikimedia.org/wikipedia/commons/6/61/EgFoodLentilSoup.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled","source":"https://en.wikipedia.org/wiki/Lentil_soup","title":"Lentil soup"},"Miso Soup":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Miso_Soup_001.jpg/960px-Miso_Soup_001.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Miso_soup","title":"Miso soup"},"Egg Fried Rice":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Egg_Fried_Rice.jpg/960px-Egg_Fried_Rice.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","source":"https://commons.wikimedia.org/wiki/File:Egg_Fried_Rice.jpg","title":"File:Egg Fried Rice.jpg"},"Vegetable Salad":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Salad_platter.jpg/960px-Salad_platter.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Salad","title":"Salad"},"Chicken Biryani":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/%22Hyderabadi_Dum_Biryani%22.jpg/960px-%22Hyderabadi_Dum_Biryani%22.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Biryani","title":"Biryani"},"Aloo Gobi":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Aloo_gobi.jpg/960px-Aloo_gobi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","source":"https://commons.wikimedia.org/wiki/File:Aloo_gobi.jpg","title":"File:Aloo gobi.jpg"},"Dal Tadka":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Dal_Tadka-Delhi.jpg/960px-Dal_Tadka-Delhi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","source":"https://commons.wikimedia.org/wiki/File:Dal_Tadka-Delhi.jpg","title":"File:Dal Tadka-Delhi.jpg"},"Vegetable Stir Fry":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Making_Stir-Fry_%283286445383%29.jpg/960px-Making_Stir-Fry_%283286445383%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Stir_frying","title":"Stir frying"},"Veggie Quesadilla":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Empanada_flor_de_Calabaza.jpg/960px-Empanada_flor_de_Calabaza.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Quesadilla","title":"Quesadilla"},"Idli and Sambar":{"image":"https://upload.wikimedia.org/wikipedia/commons/1/11/Idli_Sambar.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled","source":"https://en.wikipedia.org/wiki/Idli","title":"Idli"},"Banana Pancakes":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg/960px-Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Pancake","title":"Pancake"},"Bean Burrito":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Burrito.JPG/960px-Burrito.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Burrito","title":"Burrito"},"Rajma Curry":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Rajma_Masala_%2832081557778%29.jpg/960px-Rajma_Masala_%2832081557778%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Rajma","title":"Rajma"},"Mushroom Risotto":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Risotto_with_speck_and_goat_cheese_%286101067436%29.jpg/960px-Risotto_with_speck_and_goat_cheese_%286101067436%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Risotto","title":"Risotto"},"Grilled Chicken Sandwich":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Chicken_salad_sandwich_01.jpg/960px-Chicken_salad_sandwich_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Chicken_sandwich","title":"Chicken sandwich"},"Grilled Salmon":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Salmo_salar.jpg/960px-Salmo_salar.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Salmon","title":"Salmon"},"Hakka Noodles":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Homemade_Chow_mein_with_shrimps_and_meat_with_a_choy_and_Choung.jpg/960px-Homemade_Chow_mein_with_shrimps_and_meat_with_a_choy_and_Choung.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Chow_mein","title":"Chow mein"},"Spaghetti Tomato Pasta":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Spaghettoni.jpg/960px-Spaghettoni.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Spaghetti","title":"Spaghetti"},"Chicken Caesar Salad":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Caesar_salad_%282%29.jpg/960px-Caesar_salad_%282%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Caesar_salad","title":"Caesar salad"},"Hummus Bowl":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Lebanese_style_hummus.jpg/960px-Lebanese_style_hummus.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Hummus","title":"Hummus"},"Falafel Wrap":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Falafels_2.jpg/960px-Falafels_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Falafel","title":"Falafel"},"Classic Cheeseburger":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Cheeseburger.jpg/960px-Cheeseburger.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Cheeseburger","title":"Cheeseburger"},"Vegetable Sushi Bowl":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Sushi_platter.jpg/960px-Sushi_platter.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Sushi","title":"Sushi"},"Fruit Yogurt Bowl":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Joghurt.jpg/960px-Joghurt.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Yogurt","title":"Yogurt"},"Guacamole Toast":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Guacamole_IMGP1271.jpg/960px-Guacamole_IMGP1271.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Guacamole","title":"Guacamole"},"Vegetable Upma":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/A_photo_of_Upma.jpg/960px-A_photo_of_Upma.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Upma","title":"Upma"},"Chicken Fajitas":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Chicken_fajita_platter%2C_Lone_Star_Texas_Grill%2C_Windsor%2C_Ontario%2C_2025-06-14_03.jpg/960px-Chicken_fajita_platter%2C_Lone_Star_Texas_Grill%2C_Windsor%2C_Ontario%2C_2025-06-14_03.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Fajita","title":"Fajita"},"Spring Rolls":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Spring_Rolls_%283357696061%29.jpg/960px-Spring_Rolls_%283357696061%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Spring_roll","title":"Spring roll"},"Overnight Oats":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Oatmeal_%281%29.jpg/960px-Oatmeal_%281%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Porridge","title":"Porridge"},"Sweet Corn Soup":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Corn_soup.jpg/960px-Corn_soup.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Corn_soup","title":"Corn soup"},"Chicken Tacos":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/001_Tacos_de_carnitas%2C_carne_asada_y_al_pastor.jpg/960px-001_Tacos_de_carnitas%2C_carne_asada_y_al_pastor.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Taco","title":"Taco"},"Vegetable Pulao":{"image":"https://upload.wikimedia.org/wikipedia/commons/d/dd/Afghan_Palo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled","source":"https://en.wikipedia.org/wiki/Pilaf","title":"Pilaf"},"Vegetable Lasagna":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Lasagne_-_stonesoup.jpg/960px-Lasagne_-_stonesoup.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Lasagna","title":"Lasagna"},"Margherita Pizza":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Pizza-3007395.jpg/960px-Pizza-3007395.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Pizza","title":"Pizza"},"Veg Manchurian":{"image":"https://upload.wikimedia.org/wikipedia/commons/9/9f/Hakka_Noodles%2C_Veg_Manchurian_PK009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","source":"https://commons.wikimedia.org/wiki/File:Hakka_Noodles,_Veg_Manchurian_PK009.jpg","title":"Hakka Noodles, Veg Manchurian"},"Pasta Alfredo":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Chicken_fettuccine_alfredo.JPG/960px-Chicken_fettuccine_alfredo.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","source":"https://commons.wikimedia.org/wiki/File:Chicken_fettuccine_alfredo.JPG","title":"Chicken fettuccine alfredo"},"Teriyaki Chicken Bowl":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/22nd_June_2012_Teriyaki_Duck.jpg/960px-22nd_June_2012_Teriyaki_Duck.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","source":"https://en.wikipedia.org/wiki/Teriyaki","title":"Teriyaki"}};
+
+    const meals = `Butter Chicken|Indian|Chicken, tomato, cream, butter, garlic, ginger
+Palak Paneer|Indian|Spinach, paneer, onion, tomato, garlic, spices
+Masala Dosa|South Indian|Rice, lentils, potato, onion, chili
+Egg Fried Rice|Chinese|Rice, egg, carrot, spring onion, soy sauce
+Vegetable Salad|Healthy|Lettuce, tomato, cucumber, corn, olive oil
+Paneer Tikka|Indian|Paneer, capsicum, yogurt, onion, spices
+Chicken Biryani|Indian|Chicken, basmati rice, yogurt, onion, spices
+Chana Masala|Indian|Chickpeas, tomato, onion, garlic, garam masala
+Aloo Gobi|Indian|Potato, cauliflower, tomato, turmeric, cumin
+Dal Tadka|Indian|Lentils, tomato, onion, garlic, cumin
+Vegetable Pulao|Indian|Basmati rice, peas, carrot, beans, spices
+Chicken Tikka|Indian|Chicken, yogurt, lemon, ginger, spices
+Samosa|Indian|Potato, peas, flour, cumin, oil
+Matar Paneer|Indian|Paneer, peas, tomato, onion, cream
+Rajma Curry|Indian|Kidney beans, tomato, onion, ginger, spices
+Idli and Sambar|South Indian|Rice, lentils, urad dal, vegetables, tamarind
+Uttapam|South Indian|Rice, lentils, tomato, onion, chili
+Vegetable Upma|South Indian|Semolina, carrot, peas, onion, mustard seeds
+Chicken 65|Indian|Chicken, yogurt, curry leaves, chili, ginger
+Pav Bhaji|Indian|Potato, peas, tomato, bread, butter
+Hakka Noodles|Chinese|Noodles, cabbage, carrot, bell pepper, soy sauce
+Veg Manchurian|Chinese|Cabbage, carrot, flour, garlic, soy sauce
+Chilli Chicken|Chinese|Chicken, bell pepper, chili, garlic, soy sauce
+Spring Rolls|Chinese|Cabbage, carrot, noodles, wrappers, soy sauce
+Sweet Corn Soup|Chinese|Sweet corn, carrot, spring onion, broth
+Margherita Pizza|Italian|Pizza dough, tomato, mozzarella, basil, olive oil
+Pasta Alfredo|Italian|Pasta, cream, parmesan, garlic, butter
+Spaghetti Tomato Pasta|Italian|Spaghetti, tomato, garlic, basil, olive oil
+Mushroom Risotto|Italian|Rice, mushrooms, parmesan, onion, broth
+Vegetable Lasagna|Italian|Pasta sheets, tomato, zucchini, cheese, spinach
+Chicken Tacos|Mexican|Chicken, tortillas, tomato, lettuce, avocado
+Bean Burrito|Mexican|Beans, rice, tortilla, salsa, cheese
+Veggie Quesadilla|Mexican|Tortilla, cheese, bell pepper, corn, onion
+Chicken Fajitas|Mexican|Chicken, bell pepper, onion, lime, tortillas
+Guacamole Toast|Mexican|Avocado, bread, lime, tomato, cilantro
+Avocado Toast|Healthy|Avocado, whole-grain bread, lemon, chili flakes
+Greek Salad|Mediterranean|Cucumber, tomato, olives, feta, olive oil
+Hummus Bowl|Mediterranean|Chickpeas, tahini, lemon, garlic, cucumber
+Falafel Wrap|Mediterranean|Chickpeas, parsley, pita, lettuce, tahini
+Grilled Salmon|Healthy|Salmon, lemon, garlic, olive oil, herbs
+Overnight Oats|Healthy|Oats, milk, banana, chia seeds, honey
+Fruit Yogurt Bowl|Healthy|Yogurt, strawberries, banana, granola, honey
+Lentil Soup|Healthy|Lentils, carrot, celery, onion, vegetable broth
+Chicken Caesar Salad|Healthy|Chicken, lettuce, parmesan, croutons, dressing
+Vegetable Stir Fry|Chinese|Broccoli, carrot, bell pepper, soy sauce, garlic
+Teriyaki Chicken Bowl|Japanese|Chicken, rice, soy sauce, honey, broccoli
+Vegetable Sushi Bowl|Japanese|Rice, cucumber, avocado, carrot, nori
+Miso Soup|Japanese|Miso, tofu, seaweed, spring onion, broth
+Classic Cheeseburger|American|Beef patty, bun, cheese, lettuce, tomato
+Grilled Chicken Sandwich|American|Chicken, bread, lettuce, tomato, mayonnaise
+Banana Pancakes|American|Banana, flour, egg, milk, maple syrup`.split('\n').filter(Boolean).map((line, index) => {
+      const [name, cuisine, ingredients] = line.split('|');
+        return { id: index + 1, name, cuisine, ingredients, ...photoByDish[name] };
+    });
+
+    const loginPage = document.querySelector('#login-page');
+    const menuPage = document.querySelector('#menu-page');
+    const searchInput = document.querySelector('#search');
+    const menuGrid = document.querySelector('#menu-grid');
+
+    function showMenus() {
+      loginPage.classList.add('hidden');
+      menuPage.classList.remove('hidden');
+      renderMeals();
+    }
+
+    function renderMeals() {
+      const query = searchInput.value.trim().toLowerCase();
+      const visibleMeals = meals.filter((meal) =>
+        `${meal.name} ${meal.cuisine} ${meal.ingredients}`.toLowerCase().includes(query)
+      );
+
+      document.querySelector('#count').textContent = `Showing ${visibleMeals.length} of ${meals.length} meals`;
+      menuGrid.innerHTML = visibleMeals.length
+        ? visibleMeals.map((meal) => `
+          <article class="meal-card">
+            <img src="${meal.image}" alt="${meal.name}" loading="lazy">
+            <div class="meal-body">
+              <h2>${meal.name}</h2>
+              <p class="cuisine">${meal.cuisine}</p>
+              <h3>Ingredients</h3>
+              <p class="ingredients">${meal.ingredients}</p>
+              <p class="photo-credit"><a href="${meal.source}" target="_blank" rel="noopener noreferrer">Photo: ${meal.title}</a></p>
+            </div>
+          </article>`).join('')
+        : '<p class="empty">No meals match your search.</p>';
+    }
+
+    document.querySelector('#login-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      localStorage.setItem('simple-meal-signed-in', 'true');
+      showMenus();
+    });
+
+    document.querySelector('#signout').addEventListener('click', () => {
+      localStorage.removeItem('simple-meal-signed-in');
+      menuPage.classList.add('hidden');
+      loginPage.classList.remove('hidden');
+    });
+
+    searchInput.addEventListener('input', renderMeals);
+    if (localStorage.getItem('simple-meal-signed-in') === 'true') showMenus();
+  </script>
+  <script>
+    Object.assign(photoByDish, {
+      'Veggie Quesadilla': {
+        image: 'https://upload.wikimedia.org/wikipedia/commons/0/03/Vegetable_quesadilla.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original',
+        source: 'https://commons.wikimedia.org/wiki/File:Vegetable_quesadilla.jpg',
+        title: 'Vegetable quesadilla.jpg'
+      },
+      'Vegetable Stir Fry': {
+        image: 'https://upload.wikimedia.org/wikipedia/commons/6/63/Vegetable_stir-fry.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original',
+        source: 'https://commons.wikimedia.org/wiki/File:Vegetable_stir-fry.jpg',
+        title: 'Vegetable stir-fry.jpg'
+      },
+      'Margherita Pizza': {
+        image: 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Margherita_pizza.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original',
+        source: 'https://commons.wikimedia.org/wiki/File:Margherita_pizza.jpg',
+        title: 'Margherita pizza.jpg'
+      },
+      'Grilled Salmon': {
+        image: 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Grilled_salmon.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original',
+        source: 'https://commons.wikimedia.org/wiki/File:Grilled_salmon.jpg',
+        title: 'Grilled salmon.jpg'
+      },
+      'Teriyaki Chicken Bowl': {
+        image: 'https://upload.wikimedia.org/wikipedia/commons/c/c3/Chicken_teriyaki.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original',
+        source: 'https://commons.wikimedia.org/wiki/File:Chicken_teriyaki.jpg',
+        title: 'Chicken teriyaki.jpg'
+      }
+    });
+    meals.forEach(meal => Object.assign(meal, photoByDish[meal.name]));
+    if (!menuPage.classList.contains('hidden')) renderMeals();
+  </script>
+</body>
+</html>
